@@ -1,0 +1,113 @@
+PRUEBA TÉCNICA - EJERCICIO 2
+Hallazgos y conclusiones: servicios Signup y Login de DemoBlaze
+===============================================================
+
+
+1. RESUMEN DE LA EJECUCIÓN
+--------------------------
+Fecha:        9 de diciembre de 2026, 12:09 (UTC-5)
+Herramientas: Karate 1.5.1, JUnit 5, Maven 3.9.9 y JDK 25.0.5
+Comando:      mvn clean test
+Resultado:    5 escenarios ejecutados: 5 exitosos y 0 fallidos (10,3 s)
+
+  Caso   Servicio  HTTP    ms  Salida obtenida
+  -----  --------  ----  ----  -------------------------------------------
+  CP01   signup    200    773  ""
+  CP02   signup    200    615  {"errorMessage":"This user already exist."}
+  CP03   login     200    776  "Auth_token: <token>"
+  CP04a  login     200    650  {"errorMessage":"Wrong password."}
+  CP04b  login     200   1080  {"errorMessage":"User does not exist."}
+
+La columna ms indica el tiempo de respuesta en milisegundos. Las entradas y
+salidas completas están en target/evidencias y en target/reporte-informativo.
+
+
+2. HALLAZGOS SOBRE LOS SERVICIOS
+--------------------------------
+H1. Código HTTP 200 en todos los casos.
+    Signup y login responden 200 también ante errores: usuario existente,
+    password incorrecto y usuario inexistente. El error solo se detecta en
+    el campo errorMessage del cuerpo. En una API REST se esperarían códigos
+    como 409 (Conflict) para el usuario existente y 401 (Unauthorized) para
+    las credenciales inválidas.
+
+H2. Respuestas exitosas como cadenas JSON.
+    Signup devuelve "" y login devuelve "Auth_token: <token>". Para obtener
+    el token, el cliente debe interpretar la cadena y quitar el prefijo
+    "Auth_token: ". Un objeto JSON, como {"token": "..."}, sería más fácil
+    de validar y de consumir.
+
+H3. El login revela si un usuario existe.
+    Login responde "Wrong password." si el usuario existe y
+    "User does not exist." si no existe. Esto permite averiguar qué usuarios
+    están registrados (enumeración de usuarios). Se recomienda un mensaje
+    único para ambos casos.
+
+H4. El password viaja codificado en Base64.
+    La página de DemoBlaze codifica el password en Base64 antes de enviarlo
+    (función b64EncodeUnicode de js/index.js), y las pruebas replican ese
+    formato. Base64 es reversible, por lo que no protege el password: la
+    protección depende solo de HTTPS.
+
+H5. El token parece predecible.
+    Al decodificar el token desde Base64 se obtiene el nombre de usuario
+    seguido de un número, sin partes aleatorias ni firma. Ese número fue el
+    mismo para usuarios distintos autenticados en momentos cercanos y, en
+    las tres observaciones, coincidió con la hora del login en miles de
+    segundos desde 1970 más 600 (unos 7 días), lo que sugiere una fecha de
+    expiración. Por tanto, el token podría construirse conociendo solo el
+    nombre de usuario. No se verificó si el servicio acepta tokens
+    construidos así. Se recomienda un token aleatorio o firmado, como un JWT.
+
+H6. Error gramatical en un mensaje.
+    Signup responde "This user already exist." en lugar de
+    "This user already exists.". Las pruebas validan el texto que devuelve
+    el servicio.
+
+
+3. HALLAZGOS DURANTE LA AUTOMATIZACIÓN
+--------------------------------------
+A1. Inspección TLS en la red corporativa.
+    Java no reconocía el certificado de la conexión y fallaba con
+    "PKIX path building failed". Se resolvió con ConfianzaTls.java: en
+    Windows, Java confía también en las autoridades raíz del sistema, sin
+    desactivar la validación de certificados.
+
+A2. Funciones de karate-config.js en features llamados.
+    Karate recrea esas funciones en los features llamados sin las variables
+    externas que usan. La función que codifica el password fallaba en
+    crear-usuario.feature sin mostrar ningún error, y Karate enviaba como
+    password el texto "#(encodePassword(passwordPlano))". El login correcto
+    fallaba porque el usuario quedaba registrado con ese texto. Se corrigió
+    haciendo que la función no dependa de variables externas.
+
+A3. Rutas acumuladas en Karate.
+    La instrucción url no reinicia las rutas agregadas con path. Repetir url
+    y path en un escenario generaba la URL /signup/signup (HTTP 404).
+
+A4. Validación de respuestas y encabezados.
+    Las respuestas exitosas se interpretan como JSON (JSON.parse) antes de
+    compararlas. El encabezado se recibió como "content-type", en
+    minúsculas; como los nombres de encabezado HTTP no distinguen
+    mayúsculas, se valida con "match header", que tampoco las distingue.
+
+
+4. CONCLUSIONES
+---------------
+- Se automatizaron con Karate los cuatro casos solicitados. El login con
+  credenciales incorrectas se cubrió con dos variantes (CP04a y CP04b). Los
+  cinco escenarios pasan.
+- Cada caso registra su entrada y su salida en target/evidencias y en el
+  reporte informativo, lo que cumple el objetivo de identificar entradas y
+  capturar salidas.
+- Funcionalmente, los servicios hacen lo esperado: registran usuarios,
+  rechazan usuarios duplicados, autentican con credenciales válidas y
+  rechazan las inválidas.
+- El diseño de la API tiene oportunidades de mejora: códigos HTTP acordes al
+  resultado, respuestas como objetos JSON, un mensaje de error único en el
+  login y tokens no predecibles (H1 a H5).
+- Las pruebas pueden repetirse porque crean usuarios únicos, pero dependen
+  de la disponibilidad del servicio externo y dejan usuarios de prueba en
+  DemoBlaze.
+- Revisar las peticiones enviadas, y no solo las respuestas, permitió
+  detectar un error silencioso del framework (A2).

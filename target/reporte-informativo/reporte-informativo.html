@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><title>Reporte informativo - DemoBlaze API</title><style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px;vertical-align:top;font-size:13px}th{background:#2b4c7e;color:#fff}pre{margin:0;white-space:pre-wrap}.ok{color:#1a7f37;font-weight:bold}.fail{color:#b42318}.kpi{display:inline-block;margin-right:18px;padding:10px 16px;border-radius:6px;background:#eef2f7}</style></head><body><h1>Reporte informativo - Ejercicio 2: Pruebas API Signup / Login (Karate)</h1><p>API bajo prueba: <b>https://api.demoblaze.com</b> &middot; Fecha de ejecucion: 2026-12-09 12:14:49</p><div><span class='kpi'>Escenarios: <b>5</b></span><span class='kpi ok'>Exitosos: 5</span><span class='kpi fail'>Fallidos: 0</span><span class='kpi'>Duracion: 9316 ms</span></div><h2>Entradas y salidas capturadas por caso</h2><table><tr><th>ID</th><th>Caso</th><th>Servicio</th><th>Entrada (request POST)</th><th>Status</th><th>Salida (response)</th><th>Tiempo (ms)</th><th>Resultado esperado</th><th>Estado</th></tr><tr><td>CP01</td><td>Crear un nuevo usuario en signup</td><td>signup</td><td><pre>{
+  "username": "sofka_qa_1796836485144_4962",
+  "password": "U29ma2EyMDI2Kg=="
+}
+</pre></td><td>200</td><td><pre>"\"\"\n"
+</pre></td><td>686</td><td>HTTP 200 con body vacio (""), usuario registrado</td><td class='ok'>PASSED</td></tr>
+<tr><td>CP02</td><td>Intentar crear un usuario ya existente</td><td>signup</td><td><pre>{
+  "username": "sofka_qa_1796836485881_4977",
+  "password": "U29ma2EyMDI2Kg=="
+}
+</pre></td><td>200</td><td><pre>{
+  "errorMessage": "This user already exist."
+}
+</pre></td><td>803</td><td>HTTP 200 con errorMessage "This user already exist."</td><td class='ok'>PASSED</td></tr>
+<tr><td>CP03</td><td>Usuario y password correcto en login</td><td>login</td><td><pre>{
+  "username": "sofka_qa_1796836480392_7841",
+  "password": "U29ma2EyMDI2Kg=="
+}
+</pre></td><td>200</td><td><pre>"\"Auth_token: c29ma2FfcWFfMTc5NjgzNjQ4MDM5Ml83ODQxMTc5NzQzNg==\"\n"
+</pre></td><td>766</td><td>HTTP 200 con body "Auth_token: &lt;token&gt;"</td><td class='ok'>PASSED</td></tr>
+<tr><td>CP04a</td><td>Usuario y password incorrecto en login - usuario existente y password incorrecto</td><td>login</td><td><pre>{
+  "username": "sofka_qa_1796836480392_7841",
+  "password": "Q2xhdmVFcnJvbmVhMTIz"
+}
+</pre></td><td>200</td><td><pre>{
+  "errorMessage": "Wrong password."
+}
+</pre></td><td>621</td><td>HTTP 200 con errorMessage "Wrong password."</td><td class='ok'>PASSED</td></tr>
+<tr><td>CP04b</td><td>Usuario y password incorrecto en login - usuario inexistente y password incorrecto</td><td>login</td><td><pre>{
+  "username": "usuario_que_no_existe_sofka_9z8y7x",
+  "password": "Q2xhdmVFcnJvbmVhMTIz"
+}
+</pre></td><td>200</td><td><pre>{
+  "errorMessage": "User does not exist."
+}
+</pre></td><td>572</td><td>HTTP 200 con errorMessage "User does not exist."</td><td class='ok'>PASSED</td></tr>
+</table><p>Reportes detallados: <code>target/karate-reports/karate-summary.html</code> y <code>target/cucumber-html-reports/overview-features.html</code></p></body></html>

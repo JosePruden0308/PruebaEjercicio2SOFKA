@@ -1,0 +1,25 @@
+<testsuite failures="0" name="demoblaze/signup/signup.feature" skipped="0" tests="2" time="2.198958"><testcase classname="demoblaze.signup.signup" name="CP01 - Crear un nuevo usuario en signup" time="0.83644"><system-out>* def datos = read('classpath:demoblaze/data/usuario-base.json') .......... passed
+* url baseUrl ............................................................. passed
+* path 'signup' ........................................................... passed
+* def usuario = uniqueUsername(datos.prefijoUsuario) ...................... passed
+* def entrada = { username: '#(usuario)', password: '#(encodePassword(datos.password))' } . passed
+Given request entrada ..................................................... passed
+When method post .......................................................... passed
+Then status 200 ........................................................... passed
+* def cuerpo = JSON.parse(response) ....................................... passed
+And match cuerpo == '' .................................................... passed
+And match header Content-Type contains 'application/json' ................. passed
+* call read('classpath:demoblaze/common/evidencia.feature') { caso: 'CP01', descripcion: 'Crear un nuevo usuario en signup', servicio: 'signup', url: '#(baseUrl + "/signup")', entrada: '#(entrada)', status: '#(responseStatus)', tiempo: '#(responseTime)', salida: '#(response)', esperado: 'HTTP 200 con body vacio (""), usuario registrado' } . passed
+</system-out></testcase>
+<testcase classname="demoblaze.signup.signup" name="CP02 - Intentar crear un usuario ya existente" time="1.362518"><system-out>* def datos = read('classpath:demoblaze/data/usuario-base.json') .......... passed
+* url baseUrl ............................................................. passed
+* path 'signup' ........................................................... passed
+* def precondicion = call read('classpath:demoblaze/common/crear-usuario.feature') . passed
+* def entrada = { username: '#(precondicion.usuario)', password: '#(encodePassword(datos.password))' } . passed
+Given request entrada ..................................................... passed
+When method post .......................................................... passed
+Then status 200 ........................................................... passed
+And match response == { errorMessage: 'This user already exist.' } ........ passed
+* call read('classpath:demoblaze/common/evidencia.feature') { caso: 'CP02', descripcion: 'Intentar crear un usuario ya existente', servicio: 'signup', url: '#(baseUrl + "/signup")', entrada: '#(entrada)', status: '#(responseStatus)', tiempo: '#(responseTime)', salida: '#(response)', esperado: 'HTTP 200 con errorMessage "This user already exist."' } . passed
+</system-out></testcase>
+</testsuite>

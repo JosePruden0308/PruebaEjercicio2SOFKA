@@ -1,0 +1,40 @@
+<testsuite failures="0" name="demoblaze/login/login.feature" skipped="0" tests="3" time="3.993685"><testcase classname="demoblaze.login.login" name="CP03 - Usuario y password correcto en login" time="2.683433"><system-out>* def datos = read('classpath:demoblaze/data/usuario-base.json') .......... passed
+* def registrado = callonce read('classpath:demoblaze/common/crear-usuario.feature') . passed
+* url baseUrl ............................................................. passed
+* path 'login' ............................................................ passed
+* def entrada = { username: '#(registrado.usuario)', password: '#(encodePassword(datos.password))' } . passed
+Given request entrada ..................................................... passed
+When method post .......................................................... passed
+Then status 200 ........................................................... passed
+* def cuerpo = JSON.parse(response) ....................................... passed
+And match cuerpo == '#regex Auth_token: \\S+' ............................. passed
+* def token = cuerpo.replace('Auth_token: ', '') .......................... passed
+And match token == '#? _.length &gt; 10' ..................................... passed
+* karate.log('Token obtenido:', token) .................................... passed
+* call read('classpath:demoblaze/common/evidencia.feature') { caso: 'CP03', descripcion: 'Usuario y password correcto en login', servicio: 'login', url: '#(baseUrl + "/login")', entrada: '#(entrada)', status: '#(responseStatus)', tiempo: '#(responseTime)', salida: '#(response)', esperado: 'HTTP 200 con body "Auth_token: &lt;token&gt;"' } . passed
+</system-out></testcase>
+<testcase classname="demoblaze.login.login" name="CP04 - Usuario y password incorrecto en login (usuario existente y password incorrecto)" time="0.679714"><system-out>* def datos = read('classpath:demoblaze/data/usuario-base.json') .......... passed
+* def registrado = callonce read('classpath:demoblaze/common/crear-usuario.feature') . passed
+* url baseUrl ............................................................. passed
+* path 'login' ............................................................ passed
+* def usuarioPrueba = registrado.usuario .................................. passed
+* def entrada = { username: '#(usuarioPrueba)', password: '#(encodePassword(datos.passwordIncorrecto))' } . passed
+Given request entrada ..................................................... passed
+When method post .......................................................... passed
+Then status 200 ........................................................... passed
+And match response == { errorMessage: 'Wrong password.' } ................. passed
+* call read('classpath:demoblaze/common/evidencia.feature') { caso: 'CP04a', descripcion: 'Usuario y password incorrecto en login - usuario existente y password incorrecto', servicio: 'login', url: '#(baseUrl + "/login")', entrada: '#(entrada)', status: '#(responseStatus)', tiempo: '#(responseTime)', salida: '#(response)', esperado: 'HTTP 200 con errorMessage "Wrong password."' } . passed
+</system-out></testcase>
+<testcase classname="demoblaze.login.login" name="CP04 - Usuario y password incorrecto en login (usuario inexistente y password incorrecto)" time="0.630537"><system-out>* def datos = read('classpath:demoblaze/data/usuario-base.json') .......... passed
+* def registrado = callonce read('classpath:demoblaze/common/crear-usuario.feature') . passed
+* url baseUrl ............................................................. passed
+* path 'login' ............................................................ passed
+* def usuarioPrueba = datos.usuarioInexistente ............................ passed
+* def entrada = { username: '#(usuarioPrueba)', password: '#(encodePassword(datos.passwordIncorrecto))' } . passed
+Given request entrada ..................................................... passed
+When method post .......................................................... passed
+Then status 200 ........................................................... passed
+And match response == { errorMessage: 'User does not exist.' } ............ passed
+* call read('classpath:demoblaze/common/evidencia.feature') { caso: 'CP04b', descripcion: 'Usuario y password incorrecto en login - usuario inexistente y password incorrecto', servicio: 'login', url: '#(baseUrl + "/login")', entrada: '#(entrada)', status: '#(responseStatus)', tiempo: '#(responseTime)', salida: '#(response)', esperado: 'HTTP 200 con errorMessage "User does not exist."' } . passed
+</system-out></testcase>
+</testsuite>
